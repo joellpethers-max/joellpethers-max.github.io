@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lista de Alumnos del Equipo Flex Body</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-slate-800">
+  <div class="max-w-7xl mx-auto p-6">
+    <header class="mb-6">
+      <h1 class="text-3xl font-bold">Lista de Alumnos del Equipo Flex Body</h1>
+      <p class="text-sm text-slate-600">Registro de alumnos, horarios fijos, días de la semana, profes y pagos.</p>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Formulario -->
+      <div class="md:col-span-1 bg-white p-4 rounded-lg shadow">
+        <h2 class="font-semibold mb-2">Agregar / editar alumno</h2>
+        <form id="studentForm" class="space-y-3">
+          <input type="hidden" id="studentId" />
+
+          <label class="block">
+            <span class="text-sm">Nombre completo</span>
+            <input id="name" class="mt-1 block w-full border rounded p-2" required />
+          </label>
+
+          <label class="block">
+            <span class="text-sm">Correo o WhatsApp del profesor principal</span>
+            <input id="profEmail" type="text" class="mt-1 block w-full border rounded p-2" placeholder="profesor@ejemplo.com / +595..." />
+          </label>
+
+          <label class="block">
+            <span class="text-sm">Fecha de inicio</span>
+            <input id="startDate" type="date" class="mt-1 block w-full border rounded p-2" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm">Fecha de próximo pago</span>
+            <input id="dueDate" type="date" class="mt-1 block w-full border rounded p-2" />
+          </label>
+
+          <div>
+            <span class="text-sm font-semibold">Días de clase</span>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <label class="inline-flex items-center"><input type="checkbox" value="Lun" class="dayCheckbox mr-2"/>Lun</label>
+              <label class="inline-flex items-center"><input type="checkbox" value="Mar" class="dayCheckbox mr-2"/>Mar</label>
+              <label class="inline-flex items-center"><input type="checkbox" value="Mié" class="dayCheckbox mr-2"/>Mié</label>
+              <label class="inline-flex items-center"><input type="checkbox" value="Jue" class="dayCheckbox mr-2"/>Jue</label>
+              <label class="inline-flex items-center"><input type="checkbox" value="Vie" class="dayCheckbox mr-2"/>Vie</label>
+            </div>
+          </div>
+
+          <label class="block mt-2">
+            <span class="text-sm">Horario fijo</span>
+            <input type="time" id="fixedTime" class="mt-1 block w-full border rounded p-2" />
+          </label>
+
+          <label class="block mt-2">
+            <span class="text-sm">Profesor</span>
+            <input type="text" id="fixedProf" class="mt-1 block w-full border rounded p-2" placeholder="Nombre del profe" />
+          </label>
+
+          <div class="flex gap-2 mt-4">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Guardar</button>
+            <button type="button" id="clearBtn" class="border px-4 py-2 rounded">Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de alumnos -->
+      <div class="md:col-span-2 bg-white p-4 rounded-lg shadow">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-semibold">Alumnos registrados</h2>
+          <input id="search" placeholder="Buscar por nombre" class="border p-2 rounded" />
+        </div>
+
+        <div id="tableWrap" class="overflow-x-auto">
+          <table class="w-full table-auto">
+            <thead class="text-left text-sm text-slate-600">
+              <tr>
+                <th class="p-2">Nombre</th>
+                <th class="p-2">Días / Hora / Profe</th>
+                <th class="p-2">Próx. pago</th>
+                <th class="p-2">Estado</th>
+                <th class="p-2">WhatsApp</th>
+                <th class="p-2">Eliminar</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTbody" class="text-sm"></tbody>
+          </table>
+        </div>
+
+        <div class="mt-6">
+          <h3 class="font-semibold">Cuadrícula semanal de asistencia por profesor y hora</h3>
+          <div class="overflow-x-auto" id="scheduleContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-6 text-xs text-slate-500">Prototipo listo para GitHub Pages — datos guardados en el navegador.</footer>
+  </div>
+
+<script>
+const STORAGE_KEY = 'flexbody_students';
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function loadStudents(){ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }
+function saveStudents(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+function formatDate(dateStr){
+    if(!dateStr) return '';
+    const d = new Date(dateStr);
+    const day = String(d.getDate()).padStart(2,'0');
+    const month = String(d.getMonth()+1).padStart(2,'0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+}
+
+function render(){
+    const students = loadStudents();
+    const tbody = document.getElementById('studentsTbody'); 
+    tbody.innerHTML='';
+    const search = document.getElementById('search').value.toLowerCase();
+
+    students.filter(s => !search || s.name.toLowerCase().includes(search))
+    .forEach(s => {
+        const classStr = (s.days||[]).map(d=>`${d} ${s.time} (${s.prof})`).join('<br/>');
+        const waLink = s.profEmail ? `https://wa.me/${s.profEmail.replace(/\D/g,'')}?text=${encodeURIComponent('Hola '+s.prof+', recordatorio de pago de '+s.name)}` : '#';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="p-2 align-top">${s.name}</td>
+            <td class="p-2 align-top">${classStr}</td>
+            <td class="p-2 align-top">${formatDate(s.dueDate)||'-'}</td>
+            <td class="p-2 align-top">${s.dueDate ? statusLabel(s) : 'Sin fecha'}</td>
+            <td class="p-2 align-top text-center"><a href="${waLink}" target="_blank" class="bg-green-500 text-white px-2 py-1 rounded text-xs">Notificar</a></td>
+            <td class="p-2 align-top text-center"><button class="bg-red-500 text-white px-2 py-1 rounded text-xs" onclick="deleteStudent('${s.id}')">Eliminar</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    renderScheduleGrid();
+}
+
+function statusLabel(s){
+    const d = s.dueDate ? Math.ceil((new Date(s.dueDate)-new Date())/86400000) : null;
+    if(d<0) return 'Vencido';
+    if(d===0) return 'Vence hoy';
+    if(d>0) return `Vence en ${d} d`;
+    return 'Sin fecha';
+}
+
+function deleteStudent(id){
+    if(confirm('¿Desea eliminar este alumno?')){
+        const students = loadStudents().filter(s=>s.id!==id);
+        saveStudents(students);
+        render();
+    }
+}
+
+function renderScheduleGrid(){
+    const days = ['Lun','Mar','Mié','Jue','Vie'];
+    const students = loadStudents();
+
+    // Agrupar por profesor + horario fijo
+    const gridMap = {};
+    students.forEach(s => {
+        if(!s.prof || !s.time) return;
+        const key = `${s.prof}||${s.time}`;
+        if(!gridMap[key]) gridMap[key] = [];
+        gridMap[key].push(s);
+    });
+
+    const container = document.getElementById('scheduleContainer');
+    container.innerHTML = '';
+
+    Object.keys(gridMap).forEach(key => {
+        const [prof, timeBase] = key.split("||");
+        const profStudents = gridMap[key];
+
+        const table = document.createElement('table');
+        table.className = 'w-full border table-auto text-sm mb-6';
+        table.innerHTML = `
+            <thead class="bg-gray-200">
+                <tr>
+                    <th class="border p-1">Hora / Día</th>
+                    ${days.map(d => `<th class="border p-1">${d}</th>`).join('')}
+                </tr>
+            </thead>
+        `;
+        const tbody = document.createElement('tbody');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="border p-1 font-semibold">${timeBase}</td>` +
+            days.map(d => {
+                const cellStudents = profStudents.filter(s => s.days.includes(d));
+                const count = cellStudents.length;
+                const names = cellStudents.map(s => s.name).join('<br/>');
+                const bgColor = count >= 9 ? 'bg-red-200' : 'bg-green-200';
+                return `<td class="border p-1 text-xs ${bgColor}">${names || ''}<br/><span class="text-xs font-semibold">(${count}/9)</span></td>`;
+            }).join('');
+        tbody.appendChild(tr);
+
+        table.appendChild(tbody);
+
+        const profTitle = document.createElement('h4');
+        profTitle.className = 'font-semibold mt-4 mb-2';
+        profTitle.textContent = `Profesor: ${prof} — Horario: ${timeBase}`;
+        container.appendChild(profTitle);
+        container.appendChild(table);
+    });
+}
+
+// Eventos de formulario
+const form = document.getElementById('studentForm');
+form.addEventListener('submit', ev=>{
+    ev.preventDefault();
+    const id = document.getElementById('studentId').value || uid();
+    const name = document.getElementById('name').value.trim();
+    const profEmail = document.getElementById('profEmail').value.trim();
+    const startDate = document.getElementById('startDate').value;
+    const dueDate = document.getElementById('dueDate').value;
+    const days = Array.from(document.querySelectorAll('.dayCheckbox:checked')).map(c => c.value);
+    const time = document.getElementById('fixedTime').value;
+    const prof = document.getElementById('fixedProf').value.trim();
+
+    if (!name) { alert('Ingrese un nombre'); return; }
+    if (days.length === 0) { alert('Seleccione al menos un día'); return; }
+
+    const students = loadStudents();
+
+    // Verificar cupo máximo 9 alumnos por día y horario
+    for (let day of days) {
+        const count = students.filter(s => s.days.includes(day) && s.time === time && s.id !== id).length;
+        if (count >= 9) {
+            alert(`El cupo para ${day} a las ${time} ya está completo (9 alumnos).`);
+            return;
+        }
+    }
+
+    const student = {id,name,profEmail,startDate,dueDate,days,time,prof};
+    const idx = students.findIndex(s => s.id === id);
+    if (idx >= 0) students[idx] = student;
+    else students.push(student);
+
+    saveStudents(students);
+    form.reset();
+    document.getElementById('studentId').value = '';
+    render();
+});
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+    form.reset();
+    document.getElementById('studentId').value = '';
+});
+
+document.getElementById('search').addEventListener('input', render);
+
+render();
+</script>
+</body>
+</html>
