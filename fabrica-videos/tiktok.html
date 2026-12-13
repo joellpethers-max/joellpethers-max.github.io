@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autorización TikTok · Fábrica de Videos</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 20px;color:#1e293b}
+code{display:block;word-break:break-all;background:#f1f5f9;padding:14px;border-radius:8px;font-size:15px}
+button{margin-top:12px;padding:12px 18px;font-size:16px;border:0;border-radius:8px;background:#111;color:#fff}</style>
+</head><body>
+<h1>Autorización de TikTok</h1>
+<p id="msg">Leyendo la respuesta de TikTok…</p>
+<code id="code"></code>
+<button id="copiar" hidden>Copiar código</button>
+<script>
+const p = new URLSearchParams(location.search);
+const c = p.get('code'), e = p.get('error');
+const msg = document.getElementById('msg'), box = document.getElementById('code'), b = document.getElementById('copiar');
+if (c) { msg.textContent = 'Listo. Copia este código y pégalo en el chat con Claude (caduca en unos minutos):'; box.textContent = c; b.hidden = false;
+  b.onclick = () => navigator.clipboard.writeText(c).then(() => b.textContent = '¡Copiado!'); }
+else if (e) { msg.textContent = 'TikTok devolvió un error: ' + e + ' ' + (p.get('error_description') || ''); box.hidden = true; }
+else { msg.textContent = 'Esta página recibe la autorización de TikTok para la Fábrica de Videos.'; box.hidden = true; }
+</script>
+<p><a href="index.html">Inicio</a> · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Condiciones</a></p>
+</body></html>
