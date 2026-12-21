@@ -1,9 +1,40 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Política de privacidad · Fábrica de Videos</title>
-<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1e293b}a{color:#2563eb}</style>
-</head><body>
-<h1>Política de privacidad</h1>
-<p>Última actualización: 13 de diciembre de 2026.</p><p>Esta aplicación solo accede a la cuenta de YouTube y TikTok de su propietario, con el permiso que él concede mediante OAuth, y únicamente para <strong>subir videos creados por la propia aplicación</strong>.</p><ul><li>No recopila, vende ni comparte datos personales de terceros.</li><li>Los tokens de acceso se guardan de forma privada y solo se usan para publicar videos.</li><li>El propietario puede revocar el acceso en cualquier momento desde <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> o desde la configuración de TikTok.</li></ul><p>El uso de los datos de YouTube cumple las <a href="https://developers.google.com/youtube/terms/api-services-terms-of-service">Condiciones de los servicios de API de YouTube</a> y la <a href="https://policies.google.com/privacy">Política de Privacidad de Google</a>.</p>
-<p><a href="index.html">Inicio</a> · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Condiciones</a></p>
+<title>Política de privacidad · Fábrica de Videos</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 20px 60px;line-height:1.6;color:#1e293b}
+a{color:#2563eb}h1{margin-top:8px}h2{margin-top:28px;font-size:1.2rem}
+.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:12px}
+.yt{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#0f0f0f;text-decoration:none}
+.yt svg{height:22px}.nav a{margin-left:14px}.en{color:#475569;border-left:3px solid #e2e8f0;padding-left:12px}
+footer{margin-top:40px;border-top:1px solid #e2e8f0;padding-top:12px;font-size:.92rem}</style></head><body>
+<div class="top"><a class="yt" href="https://www.youtube.com" title="YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>Desarrollado con YouTube · Developed with YouTube</span></a>
+<span class="nav"><a href="index.html">Inicio</a><a href="privacidad.html">Privacidad / Privacy</a><a href="terminos.html">Condiciones / Terms</a></span></div>
+
+<h1>Política de privacidad / Privacy Policy</h1>
+<p>Última actualización / Last updated: 21 de diciembre de 2026 / December 21, 2026.</p>
+
+<h2>1. Uso de los YouTube API Services</h2>
+<p>Fábrica de Videos usa los <strong>YouTube API Services</strong> (YouTube Data API v3) para subir videos al canal de YouTube de su propietario. Al usar esta herramienta aceptas las <a href="https://www.youtube.com/t/terms">Condiciones del Servicio de YouTube</a>. El tratamiento de los datos por parte de Google se rige por la <a href="https://policies.google.com/privacy">Política de Privacidad de Google</a> (<a href="http://www.google.com/policies/privacy">http://www.google.com/policies/privacy</a>).</p>
+<p class="en">Fábrica de Videos uses the <strong>YouTube API Services</strong> (YouTube Data API v3) to upload videos to its owner's YouTube channel. By using this tool you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of data is governed by the <a href="http://www.google.com/policies/privacy">Google Privacy Policy</a>.</p>
+
+<h2>2. Qué datos se acceden, usan, guardan y comparten</h2>
+<ul>
+<li><strong>Acceso:</strong> solo el permiso <code>youtube.upload</code> de la cuenta del propietario, concedido por él mediante OAuth 2.0. No se leen videos, comentarios, suscriptores ni datos de otros usuarios.</li>
+<li><strong>Uso:</strong> exclusivamente para subir los videos que crea la propia herramienta.</li>
+<li><strong>Almacenamiento:</strong> el token de acceso se guarda cifrado como secreto privado; de cada subida solo se guarda el identificador del video (para no subirlo dos veces).</li>
+<li><strong>Compartir:</strong> no se venden, comparten ni ceden datos a terceros.</li>
+</ul>
+<p class="en"><strong>Access:</strong> only the <code>youtube.upload</code> scope of the owner's account, granted by the owner through OAuth 2.0; no videos, comments, subscribers or other users' data are read. <strong>Use:</strong> only to upload videos created by the tool. <strong>Storage:</strong> the access token is stored encrypted as a private secret; for each upload only the video ID is kept to prevent duplicates. <strong>Sharing:</strong> no data is sold, shared or disclosed to third parties.</p>
+
+<h2>3. Cookies</h2>
+<p>Esta herramienta y este sitio web no usan cookies ni almacenan, acceden o recopilan información en los dispositivos de los visitantes.</p>
+<p class="en">This tool and website do not use cookies and do not store, access or collect information on visitors' devices.</p>
+
+<h2>4. Revocar el acceso y eliminar los datos</h2>
+<p>El acceso se puede revocar en cualquier momento desde la página de configuración de seguridad de Google: <a href="https://security.google.com/settings/security/permissions">https://security.google.com/settings/security/permissions</a>. Al revocarlo, el token deja de funcionar. Los datos guardados (token e identificadores de video) se eliminan en un plazo máximo de 7 días tras la revocación o a petición, escribiendo a través de <a href="https://github.com/joellpethers-max/fabrica-videos-ia/issues">GitHub</a>. Los datos de la API no se conservan más de 30 días sin actualizarse.</p>
+<p class="en">Access can be revoked at any time via the Google security settings page: <a href="https://security.google.com/settings/security/permissions">https://security.google.com/settings/security/permissions</a>. Once revoked, the token stops working. Stored data (token and video IDs) is deleted within 7 days of revocation or upon request via <a href="https://github.com/joellpethers-max/fabrica-videos-ia/issues">GitHub</a>. API data is not kept for more than 30 days without being refreshed.</p>
+
+<h2>5. Contacto</h2>
+<p>Para cualquier consulta sobre privacidad / For any privacy question: <a href="https://github.com/joellpethers-max/fabrica-videos-ia/issues">github.com/joellpethers-max/fabrica-videos-ia/issues</a>.</p>
+
+<footer>Fábrica de Videos · <a href="privacidad.html">Política de privacidad / Privacy Policy</a> · <a href="terminos.html">Condiciones del servicio / Terms of Service</a> · Usa los YouTube API Services / Uses YouTube API Services · Contacto: <a href="https://github.com/joellpethers-max/fabrica-videos-ia/issues">GitHub</a></footer>
 </body></html>
